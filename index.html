@@ -13,7 +13,25 @@ const SUPABASE_KEY="sb_publishable_6vRYzvA5LGNhglpEU3uJjg_Z7mgP2Lj";
 const $=id=>document.getElementById(id);let sb=null,user=null,tasks=[],filter="all",signup=false;
 function message(el,msg,type=""){el.textContent=msg;el.className="msg "+type}
 if(!SUPABASE_KEY || SUPABASE_KEY.startsWith("PASTE_") || !window.supabase){message($("authMsg"),"Setup belum lengkap atau library Supabase gagal dimuat. Periksa key dan koneksi internet.","error")}else{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);sb.auth.onAuthStateChange((event,session)=>{user=session?.user||null;if(user){showDash();load()}else showAuth()})}
-function showAuth(){$("authCard").classList.remove("hidden");$("dashboard").classList.add("hidden")}function showDash(){$("authCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("today").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date())}
+function showAuth(){
+  $("authCard").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+}
+
+function showDash(){
+  $("authCard").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  const nama = user?.email?.split("@")[0] || "Pengguna";
+  $("greet").textContent = `Halo, ${nama}! ✨`;
+
+  $("today").textContent = new Intl.DateTimeFormat("id-ID", {
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  }).format(new Date());
+}
 $("toggleMode").onclick=()=>{signup=!signup;$("authHeading").textContent=signup?"Buat akun BlueTask":"Masuk ke BlueTask";$("submitAuth").textContent=signup?"Daftar":"Masuk";$("toggleText").textContent=signup?"Sudah punya akun?":"Belum punya akun?";$("toggleMode").textContent=signup?"Masuk":"Daftar";message($("authMsg"),"")};
 $("authForm").onsubmit=async e=>{e.preventDefault();if(!sb){message($("authMsg"),"Konfigurasi key belum lengkap.","error");return}message($("authMsg"),"Memproses...");let email=$("email").value.trim(),password=$("password").value;let r=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(r.error){message($("authMsg"),r.error.message,"error");return}if(signup&&!r.data.session){message($("authMsg"),"Pendaftaran berhasil. Cek inbox untuk verifikasi email jika diminta, lalu login.","success");return}message($("authMsg"),"")};
 $("logout").onclick=async()=>{if(sb)await sb.auth.signOut()};async function load(){if(!sb||!user)return;let r=await sb.from("tasks").select("*").order("created_at",{ascending:false});if(r.error){message($("taskMsg"),"Gagal mengambil tugas: "+r.error.message,"error");return}tasks=r.data||[];render()}
