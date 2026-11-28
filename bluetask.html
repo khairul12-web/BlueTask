@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueTask — To-Do List</title>
+<style>
+:root{--blue:#2563eb;--blue2:#60a5fa;--pale:#eff6ff;--ink:#172554;--muted:#64748b;--line:#dbeafe;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(135deg,#eff6ff,#f8fbff 50%,#e0f2fe);color:var(--ink);min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--blue);color:white;border-radius:15px;width:48px;height:48px;display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px #2563eb40}.brand h1{font-size:24px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:13px}.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#e0edff;color:#1d4ed8}.btn:hover{filter:brightness(.97)}.panel{background:#ffffffd9;border:1px solid #dbeafe;border-radius:22px;padding:22px;box-shadow:0 14px 40px #1e40af0c;margin-bottom:18px}.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.hero h2{margin:0 0 6px;font-size:25px}.hero p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{padding:16px;border-radius:16px;background:var(--pale)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:6px}.form{display:grid;grid-template-columns:1fr 170px 140px auto;gap:10px}.input,select{border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:white;color:var(--ink);min-width:0}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.filter{border:1px solid var(--line);background:white;color:#1d4ed8;padding:8px 12px;border-radius:999px;cursor:pointer}.filter.active{background:var(--blue);color:white;border-color:var(--blue)}.task{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #eaf1ff}.task:last-child{border-bottom:0}.task input[type=checkbox]{width:19px;height:19px;accent-color:var(--blue)}.taskmain{flex:1;min-width:0}.tasktitle{font-weight:650;overflow-wrap:anywhere}.task.done .tasktitle{text-decoration:line-through;color:#94a3b8}.meta{font-size:12px;color:var(--muted);margin-top:5px}.tag{display:inline-block;padding:4px 8px;background:#e0edff;border-radius:999px;color:#1d4ed8;font-size:11px;margin-right:6px}.delete{border:0;background:#f1f5f9;color:#64748b;border-radius:10px;padding:8px;cursor:pointer}.empty{text-align:center;color:var(--muted);padding:30px 12px}.auth{max-width:430px;margin:7vh auto;padding:25px}.auth h2{margin-top:0}.auth form{display:grid;gap:12px}.auth input{width:100%}.auth small{color:var(--muted)}.hidden{display:none!important}.notice{font-size:13px;color:var(--muted);margin-top:12px}.footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:25px}
+@media(max-width:700px){.wrap{padding:18px 13px 40px}.form{grid-template-columns:1fr 1fr}.form .input:first-child{grid-column:1/-1}.form button{grid-column:1/-1}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.panel{padding:17px}.brand h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="auth" class="panel auth">
+<div class="brand"><div class="logo">✓</div><div><h1>BlueTask</h1><p>Ruang kecil untuk semua rencanamu.</p></div></div>
+<h2 id="authTitle" style="margin-top:25px">Masuk ke BlueTask</h2>
+<form id="authForm"><input class="input" id="email" type="email" placeholder="Email" required><input class="input" id="password" type="password" placeholder="Password (min. 6 karakter)" required><button class="btn" id="authSubmit">Masuk</button></form>
+<p class="notice" id="authError"></p><small id="authToggleText">Belum punya akun?</small> <button class="btn secondary" id="authToggle" type="button">Daftar</button>
+<p class="notice">Akun ini digunakan agar daftar tugasmu dapat dibuka dari HP maupun laptop.</p>
+</section>
+<main id="app" class="hidden">
+<header class="top"><div class="brand"><div class="logo">✓</div><div><h1>BlueTask</h1><p>Ruang kecil untuk semua rencanamu.</p></div></div><button class="btn secondary" id="logout">Keluar</button></header>
+<section class="panel hero"><div><h2 id="greeting">Halo! ✨</h2><p>Pelan-pelan, selesaikan satu per satu.</p></div><div id="today"></div></section>
+<div class="stats"><div class="stat"><small>Total tugas</small><strong id="total">0</strong></div><div class="stat"><small>Belum selesai</small><strong id="pending">0</strong></div><div class="stat"><small>Selesai</small><strong id="completed">0</strong></div></div>
+<section class="panel"><h3 style="margin-top:0">Tambah tugas ✍️</h3><form class="form" id="taskForm"><input class="input" id="taskTitle" placeholder="Apa yang ingin kamu kerjakan?" required><input class="input" id="taskDate" type="date"><select id="taskCategory"><option>Kuliah</option><option>Organisasi</option><option>Desain</option><option>Pribadi</option><option>Lainnya</option></select><button class="btn">+ Tambah</button></form>
+<div class="filters"><button class="filter active" data-filter="all">Semua</button><button class="filter" data-filter="pending">Belum selesai</button><button class="filter" data-filter="done">Selesai</button></div><div id="tasks"></div></section>
+<div class="footer">BlueTask · Simpan tugas, jaga fokus, dan terus melangkah 💙</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* GANTI dua nilai di bawah dengan URL dan anon key dari proyek Supabase kamu */
+const SUPABASE_URL = "https://zhafdwgsbsxoougguivs.supabase.co";
+const SUPABASE_ANON_KEY = "sb_secret_IxzaCi2ajFqq4YRn1aP7QA_uUeS8bRq";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let user=null, items=[], filter="all", signup=false;
+const $=id=>document.getElementById(id);
+function showAuth(){ $("auth").classList.remove("hidden");$("app").classList.add("hidden");}
+function showApp(){ $("auth").classList.add("hidden");$("app").classList.remove("hidden");}
+$("authToggle").onclick=()=>{signup=!signup;$("authTitle").textContent=signup?"Buat akun BlueTask":"Masuk ke BlueTask";$("authSubmit").textContent=signup?"Daftar":"Masuk";$("authToggleText").textContent=signup?"Sudah punya akun?":"Belum punya akun?";$("authToggle").textContent=signup?"Masuk":"Daftar";$("authError").textContent=""};
+$("authForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";let email=$("email").value,password=$("password").value;let res=signup?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});if(res.error){$("authError").textContent=res.error.message;return;}if(signup&&!res.data.session){$("authError").textContent="Cek email kamu untuk verifikasi, lalu masuk.";return;}};
+$("logout").onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((event,session)=>{user=session?.user||null;if(user){showApp();loadTasks();}else showAuth();});
+$("today").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());
+async function loadTasks(){const {data,error}=await sb.from("tasks").select("*").order("created_at",{ascending:false});if(error){alert(error.message);return;}items=data||[];render();}
+$("taskForm").onsubmit=async e=>{e.preventDefault();let title=$("taskTitle").value.trim();if(!title)return;let {error}=await sb.from("tasks").insert({user_id:user.id,title,due_date:$("taskDate").value||null,category:$("taskCategory").value});if(error){alert(error.message);return;}$("taskTitle").value="";$("taskDate").value="";loadTasks();};
+async function toggle(id,done){let {error}=await sb.from("tasks").update({done}).eq("id",id);if(error)alert(error.message);else loadTasks();}
+async function removeTask(id){if(!confirm("Hapus tugas ini?"))return;let {error}=await sb.from("tasks").delete().eq("id",id);if(error)alert(error.message);else loadTasks();}
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render();});
+function render(){let shown=items.filter(t=>filter==="all"||(filter==="pending"&&!t.done)||(filter==="done"&&t.done));$("total").textContent=items.length;$("pending").textContent=items.filter(t=>!t.done).length;$("completed").textContent=items.filter(t=>t.done).length;$("tasks").innerHTML="";
+if(!shown.length){$("tasks").innerHTML='<div class="empty">Belum ada tugas di sini. Tambahkan tugas pertamamu yuk! 💙</div>';return;}
+shown.forEach(t=>{let el=document.createElement("div");el.className="task"+(t.done?" done":"");let checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.checked=t.done;checkbox.onchange=()=>toggle(t.id,checkbox.checked);let main=document.createElement("div");main.className="taskmain";let title=document.createElement("div");title.className="tasktitle";title.textContent=t.title;let meta=document.createElement("div");meta.className="meta";let cat=document.createElement("span");cat.className="tag";cat.textContent=t.category||"Lainnya";meta.append(cat);if(t.due_date){let d=document.createElement("span");d.textContent="Deadline: "+new Date(t.due_date+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"});meta.append(d);}main.append(title,meta);let del=document.createElement("button");del.className="delete";del.textContent="✕";del.title="Hapus";del.onclick=()=>removeTask(t.id);el.append(checkbox,main,del);$("tasks").append(el);});}
+</script>
+</body></html>
